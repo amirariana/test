@@ -1,0 +1,63 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+}
+
+
+enum Quarter {
+Q1
+Q2
+Q3
+Q4
+}
+
+
+model Target {
+id Int @id @default(autoincrement())
+title String
+description String?
+deadline DateTime
+ownerId  Int?
+owner    Owner? @relation(fields: [ownerId], references: [id])
+progress Int @default(0)
+quarter Quarter
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+keyResults  KeyResult[]
+categoryId  Int?
+category    Category? @relation(fields: [categoryId], references: [id])
+
+}
+
+model KeyResult {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  progress    Int      @default(0) // like 0–100
+  owner       String?
+  deadline    DateTime?
+  
+  // Relation to Target
+  targetId    Int
+  target      Target   @relation(fields: [targetId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  targets   Target[]
+}
+
+model Owner {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  targets   Target[]
+}
